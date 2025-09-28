@@ -110,7 +110,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-TTF\SDL2_ttf-2.24.0\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-mixer\SDL2_mixer-2.8.1\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-image\SDL2_image-2.8.6\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-2.32.10\include;C:\Users\Bilgisayar\Libs\Box2D\box2d-3.1.1\include\box2d;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Bilgisayar\Libs\Glad\opengl330\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-TTF\SDL2_ttf-2.24.0\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-mixer\SDL2_mixer-2.8.1\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-image\SDL2_image-2.8.6\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-2.32.10\include;C:\Users\Bilgisayar\Libs\Box2D\box2d-3.1.1\include\box2d;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
@@ -128,7 +128,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-TTF\SDL2_ttf-2.24.0\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-mixer\SDL2_mixer-2.8.1\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-image\SDL2_image-2.8.6\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-2.32.10\include;C:\Users\Bilgisayar\Libs\Box2D\box2d-3.1.1\include\box2d;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Bilgisayar\Libs\Glad\opengl330\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-TTF\SDL2_ttf-2.24.0\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-mixer\SDL2_mixer-2.8.1\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-image\SDL2_image-2.8.6\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-2.32.10\include;C:\Users\Bilgisayar\Libs\Box2D\box2d-3.1.1\include\box2d;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -144,10 +144,12 @@
     <ClCompile Include="Engine\Asset\AssetManager.cpp" />
     <ClCompile Include="Engine\Asset\FontManager.cpp" />
     <ClCompile Include="Engine\Asset\SoundMixer.cpp" />
+    <ClCompile Include="Engine\Core\Render\CoreRenderGL.cpp" />
     <ClCompile Include="Engine\Core\SpriteAnimation.cpp" />
     <ClCompile Include="Engine\Game.cpp" />
     <ClCompile Include="Engine\Core\PhysicsB2d.cpp" />
     <ClCompile Include="Engine\Objects\Placeholder.cpp" />
+    <ClCompile Include="glad.c" />
   </ItemGroup>
   <ItemGroup>
     <None Include="libavif-16.dll" />
@@ -162,6 +164,7 @@
     <ClInclude Include="Engine\Asset\AssetManager.h" />
     <ClInclude Include="Engine\Asset\FontManager.h" />
     <ClInclude Include="Engine\Asset\SoundMixer.h" />
+    <ClInclude Include="Engine\Core\Render\CoreRenderGL.h" />
     <ClInclude Include="Engine\Core\SpriteAnimation.h" />
     <ClInclude Include="Engine\Game.h" />
     <ClInclude Include="Engine\Core\PhysicsB2d.h" />
@@ -170,9 +173,6 @@
   </ItemGroup>
   <ItemGroup>
     <Font Include="Assets\Fonts\Roboto-Bold.ttf" />
-  </ItemGroup>
-  <ItemGroup>
-    <Image Include="..\..\..\..\test.jpg" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
