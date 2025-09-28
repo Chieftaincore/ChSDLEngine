@@ -7,8 +7,13 @@ then probably all of the code will need refactoring and an Object Manager with n
 
 using namespace std;
 
-constexpr int CORE_TARGET_FPS = 60;
+constexpr int CORE_TARGET_FPS = 59;
 constexpr int FRAME_DELAY = 1000 / CORE_TARGET_FPS;
+
+unsigned int VBO, VAO, EBO;
+unsigned int shaderProgram;
+
+int Roulette = 0;
 
 const char* shadGLSL = "#version 330 core\n"
 "layout (location = 0) in vec3 aPos;\n"
@@ -74,14 +79,6 @@ int CoreRenderGL::Init(int width, int height) {
 		Shutdown();
 	}
 
-	Render();
-
-
-	return 0;
-}
-
-int CoreRenderGL::Render() {
-	
 	GLint returnofgl;
 	char infoLog[512];
 
@@ -97,23 +94,23 @@ int CoreRenderGL::Render() {
 	glCompileShader(fragmentShader);
 
 	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &returnofgl);
+
 	if (!returnofgl)
 	{
 		glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
 		std::cout << "[ERROR][OpenGL] FRAGMENT SHADER ERROR : \n" << infoLog << std::endl;
 	}
 
-	unsigned int shaderProgram;
 	shaderProgram = glCreateProgram();
 
-	glAttachShader(shaderProgram,vertexShader);
-	glAttachShader(shaderProgram,fragmentShader);
+	glAttachShader(shaderProgram, vertexShader);
+	glAttachShader(shaderProgram, fragmentShader);
 	glLinkProgram(shaderProgram);
 
 	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &returnofgl);
 	if (!returnofgl) {
 		glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-		
+
 		cerr << "[ERROR][OpenGL] Something went rong on glLinkProgram : \n" << infoLog << endl;
 	}
 
@@ -123,19 +120,32 @@ int CoreRenderGL::Render() {
 	glDeleteShader(fragmentShader);
 
 	GLfloat Vertices[] = {
+		-1.0f,0.5f,0.0f,
+		-0.5f,0.5f,0.0f,
+		-0.75f,-0.5f,0.0f,
+
 		0.5f,-0.5f,0.0f,
-		0.0f,0.5f,0.0f,
-		-0.5f,-0.5f,0.0f
+		1.0f,-0.5f,0.0f,
+		0.75f,0.5f,0.0f
 	};
 
-	unsigned int VBO,VAO;
+	unsigned Indicies[]{
+	0, 1, 2,
+	3, 4, 5
+	};
+
 	glGenVertexArrays(1, &VAO);
 	glGenBuffers(1, &VBO);
+
+	glGenBuffers(1, &EBO);
 
 	glBindVertexArray(VAO);
 
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertices), Vertices, GL_STATIC_DRAW);
+
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(Indicies), Indicies, GL_STATIC_DRAW);
 
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
@@ -144,48 +154,99 @@ int CoreRenderGL::Render() {
 
 	glBindVertexArray(0);
 
+	Run();
+
+	return 0;
+}
+
+int CoreRenderGL::Run() {
+
+	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 _Freq = SDL_GetPerformanceFrequency();
+
+	Uint32 _FPSTimer = SDL_GetTicks();
+	int _FPSCount = 0;
 
 	while (IsRunning) {
 
-		SDL_Event event;
+		Uint64 elNow = SDL_GetPerformanceCounter();
+		float dTime = static_cast<float> (elNow - now) / _Freq;
+		now = elNow;
 
-		while (SDL_PollEvent(&event)) {
+		Uint32 frameStart = SDL_GetTicks();
+		_FPSCount++;
 
-			switch (event.type) {
+		InputProcess();
+		Update(dTime);
+		Render();
 
-			case SDL_QUIT:
-				std::cout << "[EVENT] QUIT EVENT" << std::endl;
-				IsRunning = false;
-				Shutdown();
-				break;
-			}
+		Uint32 elapsed = SDL_GetTicks() - frameStart;
+
+		if (elapsed < FRAME_DELAY) {
+			SDL_Delay(FRAME_DELAY - elapsed);
 		}
 
-		//Background
-		glClearColor(0.0f, 0.0f, 0.02f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
+		if (SDL_GetTicks() - _FPSTimer > 1000) {
 
-		glUseProgram(shaderProgram);
-		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
+			cout << "[FPS Timer] FPS :" << _FPSCount << endl;
 
-		//ENG Check the Window size and change the viewport 
-		//Note to self code needs to put to somewhere else in the future.
-		int w, h;
-		SDL_GetWindowSize(Window, &w, &h);
-		glViewport(0,0, w, h);
-
-		//Update the window (Double Buffer)
-		SDL_GL_SwapWindow(Window);
+			_FPSCount = 0;
+			_FPSTimer += 1000;
+		}
 	}
-
+	
 	glDeleteVertexArrays(1, &VAO);
 	glDeleteBuffers(1, &VBO);
 	glDeleteProgram(shaderProgram);
 
-	Shutdown();
-
 	return 0;
+}
+
+//ENG for tests | updates game behaviour
+void CoreRenderGL::Update(float DeltaTime) {
+	
+}
+
+
+void CoreRenderGL::InputProcess() {
+
+	SDL_Event event;
+
+	while (SDL_PollEvent(&event)) {
+
+		switch (event.type) {
+
+		case SDL_QUIT:
+			cout << "[EVENT] QUIT EVENT" << endl;
+
+			IsRunning = false;
+			Shutdown();
+			break;
+		}
+	}
+}
+
+
+void CoreRenderGL::Render() {
+
+	//Background
+	glClearColor(0.0f, 0.0f, 0.02f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glUseProgram(shaderProgram);
+	glBindVertexArray(VAO);
+
+	//glDrawArrays(GL_TRIANGLES, 0, 3);
+	glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+	//ENG Check the Window size and change the viewport 
+	//Note to self code needs to put to somewhere else in the future.
+	int w, h;
+	SDL_GetWindowSize(Window, &w, &h);
+	glViewport(0,0, w, h);
+
+	//Update the window (Double Buffer)
+	SDL_GL_SwapWindow(Window);
 }
 
 void CoreRenderGL::Shutdown() {

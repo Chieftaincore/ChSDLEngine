@@ -22,12 +22,14 @@ public:
 	int Init(int width, int height);
 	void Shutdown();
 
-	int Render();
+	void InputProcess();
+	void Update(float dTime);
+	void Render();
+	int Run();
 
 
 private:
 	bool IsRunning = true;
-
 
 	SDL_Window* Window;
 	SDL_GLContext Context;
