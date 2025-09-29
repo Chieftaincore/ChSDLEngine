@@ -13,49 +13,8 @@ constexpr int FRAME_DELAY = 1000 / CORE_TARGET_FPS;
 unsigned int VBOs[2], VAOs[2];
 unsigned int shaderProgram, shader2Program;
 
-int Roulette = 0;
-
-//vec4(0.75f,0.5f,0.3f,1.0f);
-
-const char* shadGLSL = "#version 330 core\n"
-"layout (location = 0) in vec3 aPos;\n"
-"void main()\n"
-"{\n"
-" gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-"}\0";
-
-const char* fragGoldenGLSL = "#version 330 core\n"
-"out vec4 outcolor;\n"
-"uniform vec4 deColor;\n"
-"void main()\n"
-"{\n"
-"outcolor = deColor;\n"
-"}\0";
-
-const char* fragRedGLSL = "#version 330 core\n"
-"out vec4 outcolor;\n"
-"uniform vec4 deColor;\n"
-"void main()\n"
-"{\n"
-"outcolor = deColor;\n"
-"}\0";
-
-const char* fragverGLSL = "#version 330 core\n"
-"layout(location = 0) in vec3 aPos;\n"
-"layout(location = 1) in vec3 aColor;\n"
-"out vec3 outColor;"
-
-"void main(){\n"
-"gl_Position = vec4(aPos, 1.0f);\n"
-"outColor = aColor;"
-"}";
-
-const char* fragverColorGLSL = "#version 330 core\n"
-"out vec4 frcolor;\n"
-"in vec3 ourColor;\n"
-"void main(){\n"
-"frcolor = ourColor;\n"
-"}";
+Shader* Shader1;
+Shader* Shader2;
 
 int CoreRenderGL::Init(int width, int height) {
 
@@ -107,60 +66,6 @@ int CoreRenderGL::Init(int width, int height) {
 		Shutdown();
 	}
 
-	GLint returnofgl;
-	char infoLog[512];
-
-	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-
-	glShaderSource(vertexShader, 1, &shadGLSL, NULL);
-	glCompileShader(vertexShader);
-
-	unsigned int fragmentShader;
-	fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-
-	glShaderSource(fragmentShader, 1, &fragGoldenGLSL, NULL);
-	glCompileShader(fragmentShader);
-
-	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &returnofgl);
-
-	if (!returnofgl)
-	{
-		glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-		std::cout << "[ERROR][OpenGL] FRAGMENT SHADER ERROR : \n" << infoLog << std::endl;
-	}
-
-	shaderProgram = glCreateProgram();
-
-	glAttachShader(shaderProgram, vertexShader);
-	glAttachShader(shaderProgram, fragmentShader);
-	glLinkProgram(shaderProgram);
-
-	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &returnofgl);
-
-	if (!returnofgl) {
-		glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-
-		cerr << "[ERROR][OpenGL] Something went rong on glLinkProgram : \n" << infoLog << endl;
-	}
-
-	glUseProgram(shaderProgram);
-
-	unsigned int fragment2Shader;
-	fragment2Shader = glCreateShader(GL_FRAGMENT_SHADER);
-
-	glShaderSource(fragment2Shader, 1, &fragRedGLSL, NULL);
-	glCompileShader(fragment2Shader);
-
-	shader2Program = glCreateProgram();
-
-	glAttachShader(shader2Program, vertexShader);
-	glAttachShader(shader2Program, fragment2Shader);
-	glLinkProgram(shader2Program);
-
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
-	glDeleteShader(fragment2Shader);
-
 	GLfloat firsttrgVerticies[] = {
 		-1.0f,-0.5f,0.0f,
 		-0.0f,-0.5f,0.0f,
@@ -184,6 +89,7 @@ int CoreRenderGL::Init(int width, int height) {
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
+
 	//second triangle
 	glBindVertexArray(VAOs[1]);
 
@@ -192,8 +98,8 @@ int CoreRenderGL::Init(int width, int height) {
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
 	glEnableVertexAttribArray(0);
 
-
-	//glBindVertexArray(0);
+	Shader1 = new Shader("Engine/Core/Render/GLSL/Triangle.glsl", "Engine/Core/Render/GLSL/Color_Uniform.glsl");
+	Shader2 = new Shader("Engine/Core/Render/GLSL/Triangle.glsl", "Engine/Core/Render/GLSL/Color_Uniform.glsl");
 
 	Run();
 
@@ -238,8 +144,6 @@ int CoreRenderGL::Run() {
 	
 	glDeleteVertexArrays(2, VAOs);
 	glDeleteBuffers(2, VBOs);
-	glDeleteProgram(shaderProgram);
-	glDeleteProgram(shader2Program);
 
 	return 0;
 }
@@ -275,29 +179,29 @@ void CoreRenderGL::Render(float deltatime) {
 	glClearColor(0.0f, 0.0f, 0.02f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT);
 
-	glUseProgram(shaderProgram);
+	Shader1->Use();
 	glBindVertexArray(VAOs[0]);
 
 	float timevalue = (sin(SDL_GetTicks() / 1000.f));
 
 	float ColorValue1 = static_cast<float>(timevalue / 3.0f + 0.5f);
-	int VertexColorLoc1 = glGetUniformLocation(shaderProgram, "deColor");
+	int VertexColorLoc1 = glGetUniformLocation(Shader1->ProgramID, "uniColor");
 
 	glUniform4f(VertexColorLoc1, ColorValue1, ColorValue1 / 2, 0.1f, 1.0f);
 
 	glDrawArrays(GL_TRIANGLES, 0, 3);
 
-	glUseProgram(shader2Program);
+	
 	glBindVertexArray(VAOs[1]);
+	Shader2->Use();
 
 	float ColorValue2 = static_cast<float>(timevalue / 2.0f + 0.5f);
 
-	int VertexColorLoc2 = glGetUniformLocation(shader2Program, "deColor");
+	int VertexColorLoc2 = glGetUniformLocation(Shader2->ProgramID, "uniColor");
 	glUniform4f(VertexColorLoc2, ColorValue2, 0.1f, 0.1f, 1.0f);
 
 
 	glDrawArrays(GL_TRIANGLES, 0, 3);
-	//glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
 	//ENG Check the Window size and change the viewport 
 	//Note to self code needs to put to somewhere else in the future.

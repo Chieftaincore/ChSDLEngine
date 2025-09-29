@@ -57,8 +57,10 @@
     <None Include="SDL2.dll" />
     <None Include="SDL2_image.dll" />
     <None Include="SDL2_mixer.dll" />
-    <None Include="Engine\Core\Render\GLSL\Color_Uniform.glsl" />
     <None Include="Engine\Core\Render\GLSL\Triangle.glsl" />
+    <None Include="Engine\Core\Render\GLSL\Color_ChfOrange.glsl" />
+    <None Include="Engine\Core\Render\GLSL\Color_Uniform.glsl" />
+    <None Include="Engine\Core\Render\GLSL\VerticiesColor.glsl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Game.h">
@@ -94,5 +96,8 @@
   </ItemGroup>
   <ItemGroup>
     <Font Include="Assets\Fonts\Roboto-Bold.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Engine\Core\Render\GLSL\VerticiesColor.glsl.txt" />
   </ItemGroup>
 </Project>

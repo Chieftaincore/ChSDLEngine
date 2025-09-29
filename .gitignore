@@ -367,3 +367,8 @@ FodyWeavers.xsd
 /ChSDLEngine/Engine/Core/Render/GLSL/Triangle.glsl
 /ChSDLEngine/Engine/Core/Render/GLSL/Color_Uniform.glsl
 /ChSDLEngine/Engine/Core/Render/GLSL/Color_ChfOrange.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/Triangle.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/Color_ChfOrange.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/VerticiesColor.glsl.txt
+/ChSDLEngine/Engine/Core/Render/GLSL/VerticiesColor.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/VerticiesColor.glsl

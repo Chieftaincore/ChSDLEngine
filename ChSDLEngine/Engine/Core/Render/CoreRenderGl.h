@@ -16,6 +16,8 @@
 
 #include <iostream>
 
+
+
 class CoreRenderGL {
 	
 public:

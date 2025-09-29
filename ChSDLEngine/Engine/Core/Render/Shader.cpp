@@ -1,3 +1,4 @@
+
 #include "Shader.h";
 
 using std::string;
@@ -13,9 +14,12 @@ Shader::Shader(const char* vertexPath, const char* fragPath) {
 	std::ifstream vShadFile;
 	std::ifstream fShadFile;
 
+	vShadFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+	fShadFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+
 	try {
 		vShadFile.open(vertexPath);
-		fShadFile.open(vertexPath);
+		fShadFile.open(fragPath);
 
 		std::stringstream vShaderStream, fShaderStream;
 	
@@ -94,6 +98,10 @@ Shader::Shader(const char* vertexPath, const char* fragPath) {
 	glDeleteShader(fragment);
 }
 
+void Shader::Use() {
+	glUseProgram(ProgramID);
+}
+
 void Shader::SetBool(const std::string& name, bool value) const
 {
 	glUniform1i(glGetUniformLocation(ProgramID, name.c_str()), (int)value);
@@ -107,3 +115,4 @@ void Shader::SetFLoat(const std::string& name, float value) const
 {	
 	glUniform1f(glGetUniformLocation(ProgramID, name.c_str()), value);
 }
+
