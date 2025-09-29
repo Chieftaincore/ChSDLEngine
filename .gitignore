@@ -363,3 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 /ChSDLEngine/Assets/Sound/Sample.wav
 /ChSDLEngine/Assets/Fonts/Roboto-Bold.ttf
+/ChSDLEngine/Engine/Core/Render/GLSL/Color_ChieftainSpecial.txt
+/ChSDLEngine/Engine/Core/Render/GLSL/Triangle.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/Color_Uniform.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/Color_ChfOrange.glsl

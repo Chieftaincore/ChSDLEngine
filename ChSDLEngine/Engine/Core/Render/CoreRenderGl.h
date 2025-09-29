@@ -2,7 +2,7 @@
 
 #include <SDL.h>
 
-#include <glad/glad.h>
+#include "Shader.h"
 #include <SDL_opengl.h>
 
 #include <gl/GL.h>
@@ -17,14 +17,14 @@
 #include <iostream>
 
 class CoreRenderGL {
-
+	
 public:
 	int Init(int width, int height);
 	void Shutdown();
 
 	void InputProcess();
 	void Update(float dTime);
-	void Render();
+	void Render(float dtime);
 	int Run();
 
 

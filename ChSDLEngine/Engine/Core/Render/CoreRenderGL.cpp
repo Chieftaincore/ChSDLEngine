@@ -7,13 +7,15 @@ then probably all of the code will need refactoring and an Object Manager with n
 
 using namespace std;
 
-constexpr int CORE_TARGET_FPS = 59;
+constexpr int CORE_TARGET_FPS = 60;
 constexpr int FRAME_DELAY = 1000 / CORE_TARGET_FPS;
 
-unsigned int VBO, VAO, EBO;
-unsigned int shaderProgram;
+unsigned int VBOs[2], VAOs[2];
+unsigned int shaderProgram, shader2Program;
 
 int Roulette = 0;
+
+//vec4(0.75f,0.5f,0.3f,1.0f);
 
 const char* shadGLSL = "#version 330 core\n"
 "layout (location = 0) in vec3 aPos;\n"
@@ -22,12 +24,38 @@ const char* shadGLSL = "#version 330 core\n"
 " gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
 "}\0";
 
-const char* fragGLSL = "#version 330 core\n"
+const char* fragGoldenGLSL = "#version 330 core\n"
 "out vec4 outcolor;\n"
+"uniform vec4 deColor;\n"
 "void main()\n"
 "{\n"
-"outcolor = vec4(0.75f,0.5f,0.3f,1.0f);\n"
+"outcolor = deColor;\n"
 "}\0";
+
+const char* fragRedGLSL = "#version 330 core\n"
+"out vec4 outcolor;\n"
+"uniform vec4 deColor;\n"
+"void main()\n"
+"{\n"
+"outcolor = deColor;\n"
+"}\0";
+
+const char* fragverGLSL = "#version 330 core\n"
+"layout(location = 0) in vec3 aPos;\n"
+"layout(location = 1) in vec3 aColor;\n"
+"out vec3 outColor;"
+
+"void main(){\n"
+"gl_Position = vec4(aPos, 1.0f);\n"
+"outColor = aColor;"
+"}";
+
+const char* fragverColorGLSL = "#version 330 core\n"
+"out vec4 frcolor;\n"
+"in vec3 ourColor;\n"
+"void main(){\n"
+"frcolor = ourColor;\n"
+"}";
 
 int CoreRenderGL::Init(int width, int height) {
 
@@ -90,7 +118,7 @@ int CoreRenderGL::Init(int width, int height) {
 	unsigned int fragmentShader;
 	fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
 
-	glShaderSource(fragmentShader, 1, &fragGLSL, NULL);
+	glShaderSource(fragmentShader, 1, &fragGoldenGLSL, NULL);
 	glCompileShader(fragmentShader);
 
 	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &returnofgl);
@@ -108,6 +136,7 @@ int CoreRenderGL::Init(int width, int height) {
 	glLinkProgram(shaderProgram);
 
 	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &returnofgl);
+
 	if (!returnofgl) {
 		glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
 
@@ -116,43 +145,55 @@ int CoreRenderGL::Init(int width, int height) {
 
 	glUseProgram(shaderProgram);
 
+	unsigned int fragment2Shader;
+	fragment2Shader = glCreateShader(GL_FRAGMENT_SHADER);
+
+	glShaderSource(fragment2Shader, 1, &fragRedGLSL, NULL);
+	glCompileShader(fragment2Shader);
+
+	shader2Program = glCreateProgram();
+
+	glAttachShader(shader2Program, vertexShader);
+	glAttachShader(shader2Program, fragment2Shader);
+	glLinkProgram(shader2Program);
+
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
+	glDeleteShader(fragment2Shader);
 
-	GLfloat Vertices[] = {
-		-1.0f,0.5f,0.0f,
+	GLfloat firsttrgVerticies[] = {
+		-1.0f,-0.5f,0.0f,
+		-0.0f,-0.5f,0.0f,
 		-0.5f,0.5f,0.0f,
-		-0.75f,-0.5f,0.0f,
-
-		0.5f,-0.5f,0.0f,
-		1.0f,-0.5f,0.0f,
-		0.75f,0.5f,0.0f
 	};
 
-	unsigned Indicies[]{
-	0, 1, 2,
-	3, 4, 5
+	GLfloat secondtrgVerticies[] = {
+		0.0f,0.5f,0.0f,
+		1.0f,0.5f,0.0f,
+		0.5f,-0.5f,0.0f
 	};
 
-	glGenVertexArrays(1, &VAO);
-	glGenBuffers(1, &VBO);
+	glGenVertexArrays(2, VAOs);
+	glGenBuffers(2, VBOs);
 
-	glGenBuffers(1, &EBO);
+	//first triangle
+	glBindVertexArray(VAOs[0]);
 
-	glBindVertexArray(VAO);
-
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertices), Vertices, GL_STATIC_DRAW);
-
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(Indicies), Indicies, GL_STATIC_DRAW);
-
+	glBindBuffer(GL_ARRAY_BUFFER, VBOs[0]);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(firsttrgVerticies), firsttrgVerticies, GL_STATIC_DRAW);
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	//second triangle
+	glBindVertexArray(VAOs[1]);
 
-	glBindVertexArray(0);
+	glBindBuffer(GL_ARRAY_BUFFER, VBOs[1]);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(secondtrgVerticies), secondtrgVerticies, GL_STATIC_DRAW);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
+	glEnableVertexAttribArray(0);
+
+
+	//glBindVertexArray(0);
 
 	Run();
 
@@ -178,7 +219,7 @@ int CoreRenderGL::Run() {
 
 		InputProcess();
 		Update(dTime);
-		Render();
+		Render(dTime);
 
 		Uint32 elapsed = SDL_GetTicks() - frameStart;
 
@@ -195,9 +236,10 @@ int CoreRenderGL::Run() {
 		}
 	}
 	
-	glDeleteVertexArrays(1, &VAO);
-	glDeleteBuffers(1, &VBO);
+	glDeleteVertexArrays(2, VAOs);
+	glDeleteBuffers(2, VBOs);
 	glDeleteProgram(shaderProgram);
+	glDeleteProgram(shader2Program);
 
 	return 0;
 }
@@ -227,17 +269,35 @@ void CoreRenderGL::InputProcess() {
 }
 
 
-void CoreRenderGL::Render() {
+void CoreRenderGL::Render(float deltatime) {
 
 	//Background
 	glClearColor(0.0f, 0.0f, 0.02f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT);
 
 	glUseProgram(shaderProgram);
-	glBindVertexArray(VAO);
+	glBindVertexArray(VAOs[0]);
 
-	//glDrawArrays(GL_TRIANGLES, 0, 3);
-	glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+	float timevalue = (sin(SDL_GetTicks() / 1000.f));
+
+	float ColorValue1 = static_cast<float>(timevalue / 3.0f + 0.5f);
+	int VertexColorLoc1 = glGetUniformLocation(shaderProgram, "deColor");
+
+	glUniform4f(VertexColorLoc1, ColorValue1, ColorValue1 / 2, 0.1f, 1.0f);
+
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+
+	glUseProgram(shader2Program);
+	glBindVertexArray(VAOs[1]);
+
+	float ColorValue2 = static_cast<float>(timevalue / 2.0f + 0.5f);
+
+	int VertexColorLoc2 = glGetUniformLocation(shader2Program, "deColor");
+	glUniform4f(VertexColorLoc2, ColorValue2, 0.1f, 0.1f, 1.0f);
+
+
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	//glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
 	//ENG Check the Window size and change the viewport 
 	//Note to self code needs to put to somewhere else in the future.

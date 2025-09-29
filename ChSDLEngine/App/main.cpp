@@ -31,7 +31,6 @@ int OpenGLrenderer() {
 		return -1;
 	}
 
-	GL.Render();
 	return 0;
 }
 

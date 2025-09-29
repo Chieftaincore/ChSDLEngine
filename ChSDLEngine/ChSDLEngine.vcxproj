@@ -145,6 +145,7 @@
     <ClCompile Include="Engine\Asset\FontManager.cpp" />
     <ClCompile Include="Engine\Asset\SoundMixer.cpp" />
     <ClCompile Include="Engine\Core\Render\CoreRenderGL.cpp" />
+    <ClCompile Include="Engine\Core\Render\Shader.cpp" />
     <ClCompile Include="Engine\Core\SpriteAnimation.cpp" />
     <ClCompile Include="Engine\Game.cpp" />
     <ClCompile Include="Engine\Core\PhysicsB2d.cpp" />
@@ -152,6 +153,8 @@
     <ClCompile Include="glad.c" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Engine\Core\Render\GLSL\Color_Uniform.glsl" />
+    <None Include="Engine\Core\Render\GLSL\Triangle.glsl" />
     <None Include="libavif-16.dll" />
     <None Include="libtiff-5.dll" />
     <None Include="libwebp-7.dll" />
@@ -165,6 +168,7 @@
     <ClInclude Include="Engine\Asset\FontManager.h" />
     <ClInclude Include="Engine\Asset\SoundMixer.h" />
     <ClInclude Include="Engine\Core\Render\CoreRenderGL.h" />
+    <ClInclude Include="Engine\Core\Render\Shader.h" />
     <ClInclude Include="Engine\Core\SpriteAnimation.h" />
     <ClInclude Include="Engine\Game.h" />
     <ClInclude Include="Engine\Core\PhysicsB2d.h" />
