@@ -61,6 +61,10 @@
     <None Include="Engine\Core\Render\GLSL\Color_ChfOrange.glsl" />
     <None Include="Engine\Core\Render\GLSL\Color_Uniform.glsl" />
     <None Include="Engine\Core\Render\GLSL\VerticiesColor.glsl" />
+    <None Include="Engine\Core\Render\GLSL\PosFragTex.glsl" />
+    <None Include="Engine\Core\Render\GLSL\TextureFragment.glsl" />
+    <None Include="Engine\Core\Render\GLSL\3DvertexShader.glsl" />
+    <None Include="Engine\Core\Render\GLSL\Transformation2TextureFragment.glsl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Game.h">
@@ -93,11 +97,19 @@
     <ClInclude Include="Engine\Core\Render\Shader.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\..\Libs\stb\stb_image.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Font Include="Assets\Fonts\Roboto-Bold.ttf" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Engine\Core\Render\GLSL\VerticiesColor.glsl.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\..\Desktop\ahmetkayaK.jpg">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
   </ItemGroup>
 </Project>

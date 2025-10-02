@@ -1,4 +1,3 @@
-
 #include "Shader.h";
 
 using std::string;
@@ -111,7 +110,11 @@ void Shader::SetInt(const std::string& name, int value) const
 	glUniform1i(glGetUniformLocation(ProgramID, name.c_str()), value);
 }
 
-void Shader::SetFLoat(const std::string& name, float value) const 
+void Shader::SetMat4(const std::string& name, glm::mat4 value) const {
+	glUniformMatrix4fv(glGetUniformLocation(ProgramID, name.c_str()), 1, GL_FALSE, glm::value_ptr(value));
+}
+
+void Shader::SetFloat(const std::string& name, float value) const
 {	
 	glUniform1f(glGetUniformLocation(ProgramID, name.c_str()), value);
 }

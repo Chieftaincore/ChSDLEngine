@@ -372,3 +372,13 @@ FodyWeavers.xsd
 /ChSDLEngine/Engine/Core/Render/GLSL/VerticiesColor.glsl.txt
 /ChSDLEngine/Engine/Core/Render/GLSL/VerticiesColor.glsl
 /ChSDLEngine/Engine/Core/Render/GLSL/VerticiesColor.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/4.5.texture.fs
+/ChSDLEngine/Engine/Core/Render/GLSL/4.5.texture.vs
+/ChSDLEngine/Engine/Core/Render/GLSL/TransformationVector.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/Transformation2TextureFragment.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/PosFragTex.glsl
+/ChSDLEngine/Engine/Core/Render/GLSL/TextureFragment.glsl
+/ChSDLEngine/Assets/Images/awesomeface.png
+/ChSDLEngine/Assets/Images/container.jpg
+/ChSDLEngine/Engine/Core/Render/GLSL/5.1.transform.fs
+/ChSDLEngine/Engine/Core/Render/GLSL/5.1.transform.vs

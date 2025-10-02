@@ -26,7 +26,7 @@ public:
 
 	void InputProcess();
 	void Update(float dTime);
-	void Render(float dtime);
+	void Render(float dtime, int);
 	int Run();
 
 

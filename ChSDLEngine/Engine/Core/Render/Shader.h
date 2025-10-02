@@ -3,6 +3,11 @@
 #pragma once
 
 #include <glad/glad.h>
+
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -18,7 +23,9 @@ public:
 
 	void SetBool(const std::string &name, bool Value) const;
 	void SetInt(const std::string &name, int Value) const;
-	void SetFLoat(const std::string &name, float Value) const;
+	void SetFloat(const std::string &name, float Value) const;
+	void SetMat4(const std::string& name, glm::mat4) const;
+
 };
 
 

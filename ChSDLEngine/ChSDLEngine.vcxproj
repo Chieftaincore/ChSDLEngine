@@ -110,7 +110,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\Bilgisayar\Libs\Glad\opengl330\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-TTF\SDL2_ttf-2.24.0\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-mixer\SDL2_mixer-2.8.1\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-image\SDL2_image-2.8.6\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-2.32.10\include;C:\Users\Bilgisayar\Libs\Box2D\box2d-3.1.1\include\box2d;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Bilgisayar\Libs\Glad\opengl330\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-TTF\SDL2_ttf-2.24.0\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-mixer\SDL2_mixer-2.8.1\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-image\SDL2_image-2.8.6\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-2.32.10\include;C:\Users\Bilgisayar\Libs\Box2D\box2d-3.1.1\include\box2d;C:\Users\Bilgisayar\Libs\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
@@ -128,7 +128,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\Bilgisayar\Libs\Glad\opengl330\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-TTF\SDL2_ttf-2.24.0\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-mixer\SDL2_mixer-2.8.1\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-image\SDL2_image-2.8.6\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-2.32.10\include;C:\Users\Bilgisayar\Libs\Box2D\box2d-3.1.1\include\box2d;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Bilgisayar\Libs\Glad\opengl330\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-TTF\SDL2_ttf-2.24.0\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-mixer\SDL2_mixer-2.8.1\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-image\SDL2_image-2.8.6\include;C:\Users\Bilgisayar\Libs\Simple DirectMedia Layer\SDL2\SDL2-2.32.10\include;C:\Users\Bilgisayar\Libs\Box2D\box2d-3.1.1\include\box2d;C:\Users\Bilgisayar\Libs\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -153,8 +153,12 @@
     <ClCompile Include="glad.c" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Engine\Core\Render\GLSL\3DvertexShader.glsl" />
     <None Include="Engine\Core\Render\GLSL\Color_ChfOrange.glsl" />
     <None Include="Engine\Core\Render\GLSL\Color_Uniform.glsl" />
+    <None Include="Engine\Core\Render\GLSL\PosFragTex.glsl" />
+    <None Include="Engine\Core\Render\GLSL\TextureFragment.glsl" />
+    <None Include="Engine\Core\Render\GLSL\Transformation2TextureFragment.glsl" />
     <None Include="Engine\Core\Render\GLSL\Triangle.glsl" />
     <None Include="Engine\Core\Render\GLSL\VerticiesColor.glsl" />
     <None Include="libavif-16.dll" />
@@ -166,6 +170,7 @@
     <None Include="SDL2_ttf.dll" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\..\..\Libs\stb\stb_image.h" />
     <ClInclude Include="Engine\Asset\AssetManager.h" />
     <ClInclude Include="Engine\Asset\FontManager.h" />
     <ClInclude Include="Engine\Asset\SoundMixer.h" />
@@ -182,6 +187,9 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="Engine\Core\Render\GLSL\VerticiesColor.glsl.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\..\Desktop\ahmetkayaK.jpg" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
