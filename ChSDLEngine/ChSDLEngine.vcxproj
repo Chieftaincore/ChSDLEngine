@@ -189,7 +189,9 @@
     <Text Include="Engine\Core\Render\GLSL\VerticiesColor.glsl.txt" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\..\..\..\Desktop\ahmetkayaK.jpg" />
+    <Image Include="Assets\Images\Chieftain.jpg" />
+    <Image Include="Assets\Images\tealtxt.jpg" />
+    <Image Include="Assets\Images\test.jpg" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

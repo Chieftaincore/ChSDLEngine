@@ -12,11 +12,27 @@ using namespace std;
 constexpr int CORE_TARGET_FPS = 60;
 constexpr int FRAME_DELAY = 1000 / CORE_TARGET_FPS;
 
-unsigned int Texture1, Texture2;
-unsigned int VBO, VAO, EBO;
-unsigned int shaderProgram, shader2Program;
+unsigned int Texture1, Texture2, Texture3;
+
+glm::vec3 placeholderCubes[] = {
+
+	glm::vec3(-4.0f, 0.0f, -3.0f),
+	glm::vec3(2.0f, -0.8f, -3.0f),
+	glm::vec3(-2.9f, 1.7f, -3.0f),
+	glm::vec3(2.5f, -2.0f, -2.0f),
+	glm::vec3(-1.0f, -1.0f, -2.0f),
+	glm::vec3(2.0f, 1.0f, -2.2f),
+	glm::vec3(3.0f, -2.0f, 3.0f),
+	glm::vec3(3.0f, -1.0f, 4.0f),
+	glm::vec3(-3.0f, 2.0f, 1.0f),
+};
+
+unsigned int VBO1, VAO1;
+
+unsigned int VBO2, VAO2;
 
 Shader* Shader1;
+Shader* Shader2;
 
 int CoreRenderGL::Init(int width, int height) {
 
@@ -69,6 +85,7 @@ int CoreRenderGL::Init(int width, int height) {
 	}
 
 	Shader1 = new Shader("Engine/Core/Render/GLSL/3DvertexShader.glsl", "Engine/Core/Render/GLSL/Transformation2TextureFragment.glsl");
+	Shader2 = new Shader("Engine/Core/Render/GLSL/3DvertexShader.glsl", "Engine/Core/Render/GLSL/Transformation2TextureFragment.glsl");
 
 	GLfloat Vertices[] = {
 		// position		 // texture coords
@@ -115,33 +132,37 @@ int CoreRenderGL::Init(int width, int height) {
 		-0.5f, 0.5f, -0.5f, 0.0f, 1.0f
 	};
 
-	unsigned int indices[] = {
-	0, 1, 3, // first triangle
-	1, 2, 3  // second triangle
-	};
+	glGenVertexArrays(1, &VAO1);
+	glGenBuffers(1, &VBO1);
 
-	glGenVertexArrays(1, &VAO);
-	glGenBuffers(1, &VBO);
-	glGenBuffers(1, &EBO);
+	glBindVertexArray(VAO1);
 
-	glBindVertexArray(VAO);
-
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	glBindBuffer(GL_ARRAY_BUFFER, VBO1);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertices), Vertices, GL_STATIC_DRAW);
-
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
-	// texture coord attribute
+
 	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
 
+	glGenVertexArrays(1, &VAO2);
+	glGenBuffers(1, &VBO2);
+
+	glBindVertexArray(VAO2);
+
+	glBindBuffer(GL_ARRAY_BUFFER, VBO2);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertices), Vertices, GL_STATIC_DRAW);
+
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+	
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
 
 	int t_width, t_height, nrChannels;
 
-	//glActiveTexture(GL_TEXTURE0);
+	glActiveTexture(GL_TEXTURE0);
 	glGenTextures(1, &Texture1);
 	glBindTexture(GL_TEXTURE_2D, Texture1);
 
@@ -164,22 +185,20 @@ int CoreRenderGL::Init(int width, int height) {
 	}
 	stbi_image_free(data);
 
-	//glActiveTexture(GL_TEXTURE1);
+	glActiveTexture(GL_TEXTURE1);
 	glGenTextures(1, &Texture2);
 	glBindTexture(GL_TEXTURE_2D, Texture2);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-	int t2_width, t2_height;
-
-	data = stbi_load("Assets/Images/Chieftain.jpg", &t2_width, &t2_height, &nrChannels, 0);
+	data = stbi_load("Assets/Images/Chieftain.jpg", &t_width, &t_height, &nrChannels, 0);
 
 	if (data) {
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, t2_width, t2_height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, t_width, t_height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
 		glGenerateMipmap(GL_TEXTURE_2D);
 	}
 	else {
@@ -188,12 +207,36 @@ int CoreRenderGL::Init(int width, int height) {
 
 	stbi_image_free(data);
 
-	glEnable(GL_DEPTH_TEST);
+	glActiveTexture(GL_TEXTURE2);
+	glGenTextures(1, &Texture3);
+	glBindTexture(GL_TEXTURE_2D, Texture3);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	data = stbi_load("Assets/Images/test.jpg", &t_width, &t_height, &nrChannels, 0);
+
+	if (data) {
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, t_width, t_height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		std::cerr << "[ERROR][STB_IMAGE] error on Image loaging stbi_load" << endl;
+	}
+	stbi_image_free(data);
 
 	Shader1->Use();
 	Shader1->SetInt("texture1", 0);
 	Shader1->SetInt("texture2", 1);
 
+	Shader2->Use();
+	Shader2->SetInt("texture2", 0);
+	Shader2->SetInt("texture1", 2);
+
+	glEnable(GL_DEPTH_TEST);
 	Run();
 
 	return 0;
@@ -235,10 +278,11 @@ int CoreRenderGL::Run() {
 		}
 	}
 	
-	glDeleteVertexArrays(1, &VAO);
-	glDeleteBuffers(1, &VBO);
-	glDeleteBuffers(1, &EBO);
+	glDeleteVertexArrays(1, &VAO1);
+	glDeleteBuffers(1, &VBO1);
 
+	glDeleteVertexArrays(1, &VAO2);
+	glDeleteBuffers(1, &VBO2);
 
 	return 0;
 }
@@ -279,23 +323,17 @@ void CoreRenderGL::Render(float deltatime, int littlebudy) {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	Shader1->Use();
-	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, Texture1);
-	glActiveTexture(GL_TEXTURE1);
-	glBindTexture(GL_TEXTURE_2D, Texture2);
-
 	float timevalue = ((SDL_GetTicks() / 1000.f));
 	float sinTime = sin(timevalue);
-	float cosTime = cos(timevalue);
 
 	glm::mat4 model = glm::mat4(1.0f);
 	glm::mat4 view = glm::mat4(1.0f);
 	glm::mat4 projection = glm::mat4(1.0f);
 
-	model = glm::rotate(model, timevalue * 2.0f , glm::vec3(0.0f, 1.0f, 0.0f));
+	model = glm::rotate(model, sinTime * 2.0f , glm::vec3(1.0f, 0.0f, 0.0f));
 	model = glm::translate(model, glm::vec3(0.0f, 0.0f, 1.0f));
-	view = glm::translate(view, glm::vec3(0.0f,0.0f,-2.5f) + glm::vec3(0.0f,sinTime, 0.0f));
-	view = glm::rotate(view, cosTime / 3 ,glm::vec3(0.5f,0.0f,0.0f));
+	view = glm::translate(view, glm::vec3(0.0f,0.0f,-5.5f) + glm::vec3(0.0f,sinTime, 0.0f));
+	view = glm::rotate(view, timevalue / 2.0f ,glm::vec3(0.0f, 1.0f, 0.0f));
 	projection = glm::perspective(glm::radians(90.0f), (float)w / (float)h, 0.1f, 100.0f);
 
 	unsigned int modelLoc = glGetUniformLocation(Shader1->ProgramID, "model");
@@ -306,9 +344,31 @@ void CoreRenderGL::Render(float deltatime, int littlebudy) {
 
 	Shader1->SetMat4("projection", projection);
 
-	glBindVertexArray(VAO);
+	glBindVertexArray(VAO1);
 	glDrawArrays(GL_TRIANGLES, 0, 36);
-	//glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+	Shader2->Use();
+	Shader2->SetMat4("projection", projection);
+
+	glm::mat4 model2;
+    modelLoc = glGetUniformLocation(Shader2->ProgramID, "model");
+	viewLoc = glGetUniformLocation(Shader2->ProgramID, "view");
+
+	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]);
+
+	for (int i = 0; i < 9; i++) {
+
+		model2 = glm::mat4(1.0f);
+		model2 = glm::translate(model2, placeholderCubes[i]);
+		float angle = 20.0f * i;
+		model2 = glm::rotate(model2, glm::radians(angle),
+			glm::vec3(1.0f, 0.3f, 0.5f));
+
+		Shader2->SetMat4("model", model2);
+
+		glBindVertexArray(VAO2);
+		glDrawArrays(GL_TRIANGLES, 0, 36);
+	}
 
 	glViewport(0,0, w, h);
 

@@ -108,7 +108,13 @@
     <Text Include="Engine\Core\Render\GLSL\VerticiesColor.glsl.txt" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\..\..\..\Desktop\ahmetkayaK.jpg">
+    <Image Include="Assets\Images\tealtxt.jpg">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="Assets\Images\Chieftain.jpg">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="Assets\Images\test.jpg">
       <Filter>Kaynak Dosyaları</Filter>
     </Image>
   </ItemGroup>
