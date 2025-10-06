@@ -29,9 +29,12 @@ public:
 	void Render(float dtime, int);
 	int Run();
 
-
 private:
 	bool IsRunning = true;
+	bool IsPaused = false;
+
+	void Mouse_Callback(SDL_Window* window, double positionX, double positionY);
+
 
 	SDL_Window* Window;
 	SDL_GLContext Context;

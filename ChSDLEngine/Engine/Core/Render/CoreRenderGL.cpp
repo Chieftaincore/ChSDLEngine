@@ -14,6 +14,29 @@ constexpr int FRAME_DELAY = 1000 / CORE_TARGET_FPS;
 
 unsigned int Texture1, Texture2, Texture3;
 
+//Camera
+glm::vec3 CameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+glm::vec3 CameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
+glm::vec3 CameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
+glm::vec3 CameraTarget = glm::vec3(0.0f, 0.0f, 0.0f);
+
+float lastX = 400, lastY = 300;
+float CameraSpeed = 1.2f;
+int directionX = 0;
+int directionZ = 0;
+
+bool MouseFirst = true;
+bool MouseMotion = false;
+
+float Yaw = -90.0f;
+float Pitch = 0.0f;
+float FOV = 60.0f;
+
+float mouseSensitivity = 0.5f;
+float MouseRelayX = 0;
+float MouseRelayY = 0;
+//
+
 glm::vec3 placeholderCubes[] = {
 
 	glm::vec3(-4.0f, 0.0f, -3.0f),
@@ -47,6 +70,8 @@ int CoreRenderGL::Init(int width, int height) {
 
 	cout << "[SDL] SDL_Initiliazed" << endl;
 
+	SDL_SetRelativeMouseMode(SDL_TRUE);
+
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -77,12 +102,13 @@ int CoreRenderGL::Init(int width, int height) {
 
 	SDL_GL_MakeCurrent(Window, Context);
 
-
 	if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
 
 		cerr << "[ERROR][GLAD] Error on initilazing gladLoadGLLoader" << endl;
 		Shutdown();
 	}
+
+	cout << "*[GLAD] Hardware that getting used : " << (const char*)glGetString(GL_RENDERER) << endl;
 
 	Shader1 = new Shader("Engine/Core/Render/GLSL/3DvertexShader.glsl", "Engine/Core/Render/GLSL/Transformation2TextureFragment.glsl");
 	Shader2 = new Shader("Engine/Core/Render/GLSL/3DvertexShader.glsl", "Engine/Core/Render/GLSL/Transformation2TextureFragment.glsl");
@@ -188,7 +214,7 @@ int CoreRenderGL::Init(int width, int height) {
 	glActiveTexture(GL_TEXTURE1);
 	glGenTextures(1, &Texture2);
 	glBindTexture(GL_TEXTURE_2D, Texture2);
-
+	
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
@@ -261,6 +287,8 @@ int CoreRenderGL::Run() {
 		_FPSCount++;
 
 		InputProcess();
+
+		Mouse_Callback(Window, MouseRelayX, MouseRelayY);
 		Update(dTime);
 		Render(dTime, lil);
 
@@ -290,23 +318,121 @@ int CoreRenderGL::Run() {
 //ENG for tests | updates game behaviour
 void CoreRenderGL::Update(float DeltaTime) {
 	
+	if (!IsPaused) {
+
+	GLfloat CameraMovementSpeed = CameraSpeed * DeltaTime;
+
+	if(directionX != 0)
+		CameraPos += directionX * CameraMovementSpeed * glm::normalize(glm::cross(CameraFront, CameraUp));
+
+	if (directionZ != 0)
+		CameraPos += directionZ * CameraMovementSpeed * CameraFront;
+	}
+
 }
 
 void CoreRenderGL::InputProcess() {
 
 	SDL_Event event;
 
+	SDL_bool MouseMode = SDL_GetRelativeMouseMode();
+
 	while (SDL_PollEvent(&event)) {
 
 		switch (event.type) {
 
+		case SDL_KEYDOWN:
+
+			switch (event.key.keysym.sym) {
+
+			case SDLK_ESCAPE:
+				cout << "[EVENT] ESCAPE Pause" << endl;
+
+				if (MouseMode == SDL_TRUE) {
+					MouseMode = SDL_FALSE;
+				}
+				else {
+					MouseMode = SDL_TRUE;
+				}
+
+				SDL_SetRelativeMouseMode(MouseMode);
+
+				IsPaused = !IsPaused;
+				break;
+			}
+		break;
+		
 		case SDL_QUIT:
 			cout << "[EVENT] QUIT EVENT" << endl;
 
 			IsRunning = false;
 			Shutdown();
 			break;
+
+		case SDL_MOUSEMOTION:
+			MouseMotion = true;
+
+			if (!MouseFirst) {
+				MouseRelayX = event.motion.xrel;
+				MouseRelayY = -event.motion.yrel;
+			}
+			else {
+				MouseFirst = false;
+				MouseRelayX = 0;
+				MouseRelayY = 0;
+			}
+
+			break;
+	
 		}
+
+		directionX = 0;
+		directionZ = 0;
+
+		const Uint8* keys = SDL_GetKeyboardState(nullptr);
+
+		if (keys[SDL_SCANCODE_W]) {
+			directionZ = 1;
+		}
+		else
+		{
+			if (keys[SDL_SCANCODE_S]) {
+				directionZ = -1;
+			}
+		}
+
+		if (keys[SDL_SCANCODE_D]) {
+			directionX = 1;
+
+		}
+		else {
+			if (keys[SDL_SCANCODE_A]) {
+				directionX = -1;
+			}
+		}
+
+	}
+}
+
+void CoreRenderGL::Mouse_Callback(SDL_Window* window, double Xrelay, double Yrelay) {
+
+	if (MouseMotion && !IsPaused) {
+		MouseMotion = false;
+		Yaw += Xrelay * mouseSensitivity;
+		Pitch += Yrelay * mouseSensitivity;
+
+		if (Pitch > 89.0f)
+			Pitch = 89.0f;
+
+		if (Pitch < -89.0f)
+			Pitch = -89.0f;
+
+		glm::vec3 front;
+		front.x = cos(glm::radians(Yaw)) * cos(glm::radians(Pitch));
+		front.y = sin(glm::radians(Pitch));
+		front.z = sin(glm::radians(Yaw)) * cos(glm::radians(Pitch));
+		CameraFront = glm::normalize(front);
+	
 	}
 }
 
@@ -318,6 +444,8 @@ void CoreRenderGL::Render(float deltatime, int littlebudy) {
 	int w, h;
 	SDL_GetWindowSize(Window, &w, &h);
 
+	if (!IsPaused) {
+
 	//Background
 	glClearColor(0.0f, 0.0f, 0.02f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -326,14 +454,21 @@ void CoreRenderGL::Render(float deltatime, int littlebudy) {
 	float timevalue = ((SDL_GetTicks() / 1000.f));
 	float sinTime = sin(timevalue);
 
+	glm::vec3 Up = glm::vec3(0.0f, 1.0f, 0.0f);
+
+	glm::vec3 CameraDirection = glm::normalize(CameraPos - CameraTarget);
+
+	const GLfloat yaricap = 6.0f;
+
 	glm::mat4 model = glm::mat4(1.0f);
-	glm::mat4 view = glm::mat4(1.0f);
+	glm::mat4 view;
 	glm::mat4 projection = glm::mat4(1.0f);
+
+	view = glm::lookAt(CameraPos, CameraPos + CameraFront, CameraUp);
+
 
 	model = glm::rotate(model, sinTime * 2.0f , glm::vec3(1.0f, 0.0f, 0.0f));
 	model = glm::translate(model, glm::vec3(0.0f, 0.0f, 1.0f));
-	view = glm::translate(view, glm::vec3(0.0f,0.0f,-5.5f) + glm::vec3(0.0f,sinTime, 0.0f));
-	view = glm::rotate(view, timevalue / 2.0f ,glm::vec3(0.0f, 1.0f, 0.0f));
 	projection = glm::perspective(glm::radians(90.0f), (float)w / (float)h, 0.1f, 100.0f);
 
 	unsigned int modelLoc = glGetUniformLocation(Shader1->ProgramID, "model");
@@ -374,6 +509,8 @@ void CoreRenderGL::Render(float deltatime, int littlebudy) {
 
 	//Update the window (Double Buffer)
 	SDL_GL_SwapWindow(Window);
+	}
+
 }
 
 void CoreRenderGL::Shutdown() {
