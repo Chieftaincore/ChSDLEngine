@@ -1,4 +1,6 @@
 #include "CoreRenderGL.h"
+#include "Shader.h"
+#include "Camera.h"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
@@ -14,48 +16,47 @@ constexpr int FRAME_DELAY = 1000 / CORE_TARGET_FPS;
 
 unsigned int Texture1, Texture2, Texture3;
 
-//Camera
-glm::vec3 CameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
-glm::vec3 CameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
-glm::vec3 CameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
-glm::vec3 CameraTarget = glm::vec3(0.0f, 0.0f, 0.0f);
-
-float lastX = 400, lastY = 300;
-float CameraSpeed = 1.2f;
 int directionX = 0;
 int directionZ = 0;
 
 bool MouseFirst = true;
 bool MouseMotion = false;
 
-float Yaw = -90.0f;
-float Pitch = 0.0f;
-float FOV = 60.0f;
-
-float mouseSensitivity = 0.5f;
 float MouseRelayX = 0;
 float MouseRelayY = 0;
-//
+
+
+//Spinning object radius;
+const float radius = 9.0f;
 
 glm::vec3 placeholderCubes[] = {
 
-	glm::vec3(-4.0f, 0.0f, -3.0f),
-	glm::vec3(2.0f, -0.8f, -3.0f),
-	glm::vec3(-2.9f, 1.7f, -3.0f),
-	glm::vec3(2.5f, -2.0f, -2.0f),
-	glm::vec3(-1.0f, -1.0f, -2.0f),
-	glm::vec3(2.0f, 1.0f, -2.2f),
-	glm::vec3(3.0f, -2.0f, 3.0f),
-	glm::vec3(3.0f, -1.0f, 4.0f),
-	glm::vec3(-3.0f, 2.0f, 1.0f),
+	glm::vec3(4.0f, -1.0f, 2.5f),
+	glm::vec3(6.0f, -2.0f, -4.0f),
+	glm::vec3(8.0f, -1.5f, 6.0f),
+	glm::vec3(-4.0f, 1.0f, -4.0f),
+	glm::vec3(-6.0f, 2.0f, -4.0f),
+	glm::vec3(-8.0f, 3.0f, 6.0f),
+	glm::vec3(-9.0f, 5.0f, 6.0f),
+	glm::vec3(9.0f, -4.0f, 3.0f),
+	glm::vec3(8.0f, -5.0f, 5.0f),
+	glm::vec3(10.0f, 1.0f, 2.0f),
 };
 
-unsigned int VBO1, VAO1;
+glm::vec3 LightPosition = glm::vec3(0.0f, 5.0f, 0.0f);
 
+unsigned int VBO1, VAO1;
 unsigned int VBO2, VAO2;
+unsigned int VBO3, VAO3;
+
+unsigned int LightVAO;
 
 Shader* Shader1;
 Shader* Shader2;
+Shader* Shader3;
+
+Shader* LightShader;
+Camera* Cam;
 
 int CoreRenderGL::Init(int width, int height) {
 
@@ -81,7 +82,7 @@ int CoreRenderGL::Init(int width, int height) {
 
 	Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE;
 
-    Window = SDL_CreateWindow("OpenGL SDL Window", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
+    Window = SDL_CreateWindow("Chieftain's OpenGL Testground", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
 
 	if (!Window) {
 		
@@ -110,54 +111,97 @@ int CoreRenderGL::Init(int width, int height) {
 
 	cout << "*[GLAD] Hardware that getting used : " << (const char*)glGetString(GL_RENDERER) << endl;
 
-	Shader1 = new Shader("Engine/Core/Render/GLSL/3DvertexShader.glsl", "Engine/Core/Render/GLSL/Transformation2TextureFragment.glsl");
-	Shader2 = new Shader("Engine/Core/Render/GLSL/3DvertexShader.glsl", "Engine/Core/Render/GLSL/Transformation2TextureFragment.glsl");
+	Shader1 = new Shader("Engine/Core/Render/GLSL/3DvertexDiffusedShader.glsl", "Engine/Core/Render/GLSL/DiffusedTexturedFragment.glsl");
+	Shader2 = new Shader("Engine/Core/Render/GLSL/3DvertexDiffusedShader.glsl", "Engine/Core/Render/GLSL/DiffusedTexturedFragment.glsl");
+	Shader3 = new Shader("Engine/Core/Render/GLSL/3DvertexDiffusedShader.glsl", "Engine/Core/Render/GLSL/DiffusedTexturedFragment.glsl");
+
+	LightShader = new Shader("Engine/Core/Render/GLSL/3DvertexShader.glsl","Engine/Core/Render/GLSL/WhiteLightShader.glsl");
+
+	Cam = new Camera(glm::vec3(0.0f, 0.0f, 3.0f));
 
 	GLfloat Vertices[] = {
-		// position		 // texture coords
-		-0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
-		 0.5f, -0.5f, -0.5f, 1.0f, 0.0f,
-		 0.5f,  0.5f, -0.5f, 1.0f, 1.0f,
-		 0.5f,  0.5f, -0.5f, 1.0f, 1.0f,
-		-0.5f,  0.5f, -0.5f, 0.0f, 1.0f,
-		-0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
+		// position(3)		| normal(3)		 | texture coords(2)
+		-0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+		 0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+		 0.5f,  0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 1.0f,
+		 0.5f,  0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 1.0f,
+		-0.5f,  0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+		-0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
 
-		-0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
-		0.5f, -0.5f, 0.5f, 1.0f, 0.0f,
-		0.5f, 0.5f, 0.5f, 1.0f, 1.0f,
-		0.5f, 0.5f, 0.5f, 1.0f, 1.0f,
-		-0.5f, 0.5f, 0.5f, 0.0f, 1.0f,
-		-0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
+		-0.5f, -0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+		 0.5f, -0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+		 0.5f,  0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+		 0.5f,  0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+		-0.5f,  0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+		-0.5f, -0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
 
-		-0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
-		-0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
-		-0.5f, -0.5f, -0.5f, 0.0f, 1.0f,
-		-0.5f, -0.5f, -0.5f, 0.0f, 1.0f,
-		-0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
-		-0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
+		-0.5f,  0.5f,  0.5f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+		-0.5f,  0.5f, -0.5f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+		-0.5f, -0.5f, -0.5f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+		-0.5f, -0.5f, -0.5f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+		-0.5f, -0.5f,  0.5f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+		-0.5f,  0.5f,  0.5f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
 		
-		0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
-		0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
-		0.5f, -0.5f, -0.5f, 0.0f, 1.0f,
-		0.5f, -0.5f, -0.5f, 0.0f, 1.0f,
-		0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
-		0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
+		0.5f,  0.5f,  0.5f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+		0.5f,  0.5f, -0.5f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+		0.5f, -0.5f, -0.5f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+		0.5f, -0.5f, -0.5f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+		0.5f, -0.5f,  0.5f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+		0.5f,  0.5f,  0.5f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
 
-		-0.5f, -0.5f, -0.5f, 0.0f, 1.0f,
-		0.5f, -0.5f, -0.5f, 1.0f, 1.0f,
-		0.5f, -0.5f, 0.5f, 1.0f, 0.0f,
-		0.5f, -0.5f, 0.5f, 1.0f, 0.0f,
-		-0.5f, -0.5f, 0.5f, 0.0f, 0.0f,
-		-0.5f, -0.5f, -0.5f, 0.0f, 1.0f,
+		-0.5f, -0.5f, -0.5f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f,
+		 0.5f, -0.5f, -0.5f, 0.0f, -1.0f, 0.0f, 1.0f, 1.0f,
+		 0.5f, -0.5f,  0.5f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+		 0.5f, -0.5f,  0.5f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+		-0.5f, -0.5f,  0.5f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f,
+		-0.5f, -0.5f, -0.5f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f,
 
-		-0.5f, 0.5f, -0.5f, 0.0f, 1.0f,
-		0.5f, 0.5f, -0.5f, 1.0f, 1.0f,
-		0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
-		0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
-		-0.5f, 0.5f, 0.5f, 0.0f, 0.0f,
-		-0.5f, 0.5f, -0.5f, 0.0f, 1.0f
+		-0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+		 0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+		 0.5f, 0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+		 0.5f, 0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+		-0.5f, 0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+		-0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
 	};
 
+	GLfloat prizmVertices[] = {
+
+		//position(3)	   //Normal(3)     //texture coords(3)
+		 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 1.0f,
+		-0.5f, 0.0f, 0.5f, 0.0f, 0.5f, 1.0f, 0.0f, 0.0f,
+		 0.5f, 0.0f, 0.5f, 0.0f, 0.5f, 1.0f, 1.0f, 0.0f,
+
+		 0.5f, 0.0f,  0.5f, 1.0f, 0.5f, 0.0f, 1.0f, 0.0f, 
+		 0.5f, 0.0f, -0.5f, 1.0f, 0.5f, 0.0f, 0.0f, 0.0f,
+		 0.0f, 1.0f,  0.0f, 1.0f, 1.0f, 0.0f, 0.5f, 1.0f,
+
+		 0.0f, 1.0f,  0.0f, 0.0f, 1.0f, -1.0f, 0.5f, 1.0f,
+		 0.5f, 0.0f, -0.5f, 0.0f, 0.5f, -1.0f, 1.0f, 0.0f,
+		-0.5f, 0.0f, -0.5f, 0.0f, 0.5f, -1.0f, 0.0f, 0.0f,
+
+		-0.5f, 0.0f, -0.5f, -1.0f, 0.5f, 0.0f, 0.0f, 0.0f,
+	  	 0.0f, 1.0f,  0.0f, -1.0f, 1.0f, 0.0f, 0.5f, 1.0f,
+		-0.5f, 0.0f,  0.5f, -1.0f, 0.5f, 0.0f, 1.0f, 0.0f,
+
+		-0.5f,  0.0f,  0.5f, -1.0f, -0.5f, 0.0f, 1.0f, 0.0f,
+		 0.0f, -1.0f,  0.0f, 0.0f, -1.0f, 0.0f, 0.5f, 1.0f,
+		-0.5f,  0.0f, -0.5f, -1.0f, -0.5f, 0.0f, 0.0f, 0.0f,
+
+		-0.5f,  0.0f, -0.5f, 0.0f, -0.5f, -1.0f, 0.0f, 0.0f,
+	 	 0.0f, -1.0f,  0.0f, 0.0f, -1.0f, 0.0f, 0.5f, 1.0f,
+		 0.5f,  0.0f,  -0.5f, 0.0f, -0.5f, -1.0f, 1.0f, 0.0f,
+
+		 0.5f,  0.0f, -0.5f, 1.0f, -0.5f, 0.0f, 0.0f, 0.0f,
+		 0.0f, -1.0f,  0.0f, 0.0f, -1.0f, 0.0f, 0.5f, 1.0f,
+		 0.5f,  0.0f,  0.5f, 1.0f, -0.5f, 0.0f, 1.0f, 0.0f,
+
+		 0.5f,  0.0f,  0.5f, 0.0f, -0.5f, 1.0f, 1.0f, 0.0f,
+		 0.0f, -1.0f,  0.0f, 0.0f, -1.0f, 0.0f, 0.5f, 1.0f,
+		-0.5f,  0.0f,  0.5f, 0.0f, -0.5f, 1.0f, 0.0f, 0.0f,
+
+	};
+
+	//Ver1
 	glGenVertexArrays(1, &VAO1);
 	glGenBuffers(1, &VBO1);
 
@@ -166,12 +210,17 @@ int CoreRenderGL::Init(int width, int height) {
 	glBindBuffer(GL_ARRAY_BUFFER, VBO1);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertices), Vertices, GL_STATIC_DRAW);
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
 
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
+
+
+	//Ver2
 	glGenVertexArrays(1, &VAO2);
 	glGenBuffers(1, &VBO2);
 
@@ -180,11 +229,43 @@ int CoreRenderGL::Init(int width, int height) {
 	glBindBuffer(GL_ARRAY_BUFFER, VBO2);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertices), Vertices, GL_STATIC_DRAW);
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
-	
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
+
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
+
+
+	//Ver3
+	glGenVertexArrays(1, &VAO3);
+	glGenBuffers(1, &VBO3);
+
+	glBindVertexArray(VAO3);
+
+	glBindBuffer(GL_ARRAY_BUFFER, VBO3);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(prizmVertices), prizmVertices, GL_STATIC_DRAW);
+
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
+
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
+
+	//Light
+	glGenVertexArrays(1, &LightVAO);
+	glBindVertexArray(LightVAO);
+
+	glBindBuffer(GL_ARRAY_BUFFER, VBO1);
+
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+
 
 	int t_width, t_height, nrChannels;
 
@@ -262,7 +343,13 @@ int CoreRenderGL::Init(int width, int height) {
 	Shader2->SetInt("texture2", 0);
 	Shader2->SetInt("texture1", 2);
 
+	Shader3->Use();
+	Shader3->SetInt("texture1", 0);
+	Shader3->SetInt("texture2", 0);
+
+	glDepthFunc(GL_LESS);
 	glEnable(GL_DEPTH_TEST);
+
 	Run();
 
 	return 0;
@@ -288,7 +375,7 @@ int CoreRenderGL::Run() {
 
 		InputProcess();
 
-		Mouse_Callback(Window, MouseRelayX, MouseRelayY);
+		Mouse_Callback(MouseRelayX, MouseRelayY);
 		Update(dTime);
 		Render(dTime, lil);
 
@@ -312,6 +399,11 @@ int CoreRenderGL::Run() {
 	glDeleteVertexArrays(1, &VAO2);
 	glDeleteBuffers(1, &VBO2);
 
+	glDeleteVertexArrays(1, &VAO3);
+	glDeleteBuffers(1, &VBO3);
+
+	glDeleteVertexArrays(1, &LightVAO);
+
 	return 0;
 }
 
@@ -320,15 +412,8 @@ void CoreRenderGL::Update(float DeltaTime) {
 	
 	if (!IsPaused) {
 
-	GLfloat CameraMovementSpeed = CameraSpeed * DeltaTime;
-
-	if(directionX != 0)
-		CameraPos += directionX * CameraMovementSpeed * glm::normalize(glm::cross(CameraFront, CameraUp));
-
-	if (directionZ != 0)
-		CameraPos += directionZ * CameraMovementSpeed * CameraFront;
+		Cam->MoveCamera(directionX, directionZ, DeltaTime);
 	}
-
 }
 
 void CoreRenderGL::InputProcess() {
@@ -383,7 +468,6 @@ void CoreRenderGL::InputProcess() {
 			}
 
 			break;
-	
 		}
 
 		directionX = 0;
@@ -414,25 +498,12 @@ void CoreRenderGL::InputProcess() {
 	}
 }
 
-void CoreRenderGL::Mouse_Callback(SDL_Window* window, double Xrelay, double Yrelay) {
+void CoreRenderGL::Mouse_Callback(double Xrelay, double Yrelay) {
 
 	if (MouseMotion && !IsPaused) {
 		MouseMotion = false;
-		Yaw += Xrelay * mouseSensitivity;
-		Pitch += Yrelay * mouseSensitivity;
-
-		if (Pitch > 89.0f)
-			Pitch = 89.0f;
-
-		if (Pitch < -89.0f)
-			Pitch = -89.0f;
-
-		glm::vec3 front;
-		front.x = cos(glm::radians(Yaw)) * cos(glm::radians(Pitch));
-		front.y = sin(glm::radians(Pitch));
-		front.z = sin(glm::radians(Yaw)) * cos(glm::radians(Pitch));
-		CameraFront = glm::normalize(front);
 	
+		Cam->ProcessMouseMovement(Xrelay, Yrelay, true);
 	}
 }
 
@@ -446,69 +517,115 @@ void CoreRenderGL::Render(float deltatime, int littlebudy) {
 
 	if (!IsPaused) {
 
-	//Background
-	glClearColor(0.0f, 0.0f, 0.02f, 1.0f);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		//Background
+		glClearColor(0.0f, 0.0f, 0.02f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	Shader1->Use();
-	float timevalue = ((SDL_GetTicks() / 1000.f));
-	float sinTime = sin(timevalue);
+		float timevalue = ((SDL_GetTicks() / 1000.f));
 
-	glm::vec3 Up = glm::vec3(0.0f, 1.0f, 0.0f);
+		glm::vec3 Up = glm::vec3(0.0f, 1.0f, 0.0f);
 
-	glm::vec3 CameraDirection = glm::normalize(CameraPos - CameraTarget);
+		glm::mat4 model = glm::mat4(1.0f);
+		glm::mat4 view;
+		glm::mat4 projection = glm::mat4(1.0f);
 
-	const GLfloat yaricap = 6.0f;
+		projection = glm::perspective(glm::radians(90.0f), (float)w / (float)h, 0.1f, 100.0f);
+		view = Cam->GetViewMatrix();
 
-	glm::mat4 model = glm::mat4(1.0f);
-	glm::mat4 view;
-	glm::mat4 projection = glm::mat4(1.0f);
+		LightShader->Use();
 
-	view = glm::lookAt(CameraPos, CameraPos + CameraFront, CameraUp);
+		LightShader->SetMat4("projection", projection);
+		LightShader->SetMat4("view", view);
 
+		LightPosition = glm::vec3(sin(timevalue) * 1, cos(timevalue * 2) * 7, cos(timevalue) * 1);
 
-	model = glm::rotate(model, sinTime * 2.0f , glm::vec3(1.0f, 0.0f, 0.0f));
-	model = glm::translate(model, glm::vec3(0.0f, 0.0f, 1.0f));
-	projection = glm::perspective(glm::radians(90.0f), (float)w / (float)h, 0.1f, 100.0f);
+		model = glm::translate(model, LightPosition);
+		model = glm::scale(model, glm::vec3(0.2f));
 
-	unsigned int modelLoc = glGetUniformLocation(Shader1->ProgramID, "model");
-	unsigned int viewLoc = glGetUniformLocation(Shader1->ProgramID, "view");
+		LightShader->SetMat4("model", model);
 
-	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]);
-
-	Shader1->SetMat4("projection", projection);
-
-	glBindVertexArray(VAO1);
-	glDrawArrays(GL_TRIANGLES, 0, 36);
-
-	Shader2->Use();
-	Shader2->SetMat4("projection", projection);
-
-	glm::mat4 model2;
-    modelLoc = glGetUniformLocation(Shader2->ProgramID, "model");
-	viewLoc = glGetUniformLocation(Shader2->ProgramID, "view");
-
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]);
-
-	for (int i = 0; i < 9; i++) {
-
-		model2 = glm::mat4(1.0f);
-		model2 = glm::translate(model2, placeholderCubes[i]);
-		float angle = 20.0f * i;
-		model2 = glm::rotate(model2, glm::radians(angle),
-			glm::vec3(1.0f, 0.3f, 0.5f));
-
-		Shader2->SetMat4("model", model2);
-
-		glBindVertexArray(VAO2);
+		glBindVertexArray(LightVAO);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
-	}
 
-	glViewport(0,0, w, h);
+	    model = glm::mat4(1.0f);
 
-	//Update the window (Double Buffer)
-	SDL_GL_SwapWindow(Window);
+		Shader1->Use();
+
+		Shader1->SetVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+		Shader1->SetVec3("objectColor", glm::vec3(1.0f, 1.0f, 1.0f));
+		Shader1->SetVec3("lightPos", LightPosition);
+
+		float chief_transformX = static_cast<float>(sin(timevalue) * radius);
+		float chief_transformZ = static_cast<float>(cos(timevalue) * radius);
+
+		model = glm::rotate(model, timevalue * 2.0f , glm::vec3(1.0f, 1.0f, 1.0f));
+		model = glm::translate(model, glm::vec3(chief_transformX, 0.0f, chief_transformZ));
+		model = glm::scale(model, glm::vec3(1.0f));
+
+		Shader1->SetMat4("model", model);
+		Shader1->SetMat4("view", view);
+
+		Shader1->SetMat4("projection", projection);
+
+		glBindVertexArray(VAO1);
+		glDrawArrays(GL_TRIANGLES, 0, 36);
+
+		Shader2->Use();
+
+		Shader2->SetVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+		Shader2->SetVec3("objectColor", glm::vec3(1.0f, 1.0f, 1.0f));
+		Shader2->SetVec3("lightPos", LightPosition);
+
+		Shader2->SetMat4("projection", projection);
+
+		glm::mat4 model2;
+
+		Shader2->SetMat4("view", view);
+
+		float othersTravelx = static_cast<float>(cos(timevalue));
+		float othersTravelz = static_cast<float>(sin(timevalue));
+
+		int i = 1;
+		for (auto& k : placeholderCubes) {
+			
+			model2 = glm::mat4(1.0f);
+
+			glm::vec3 spin = glm::vec3(othersTravelx * k.x, k.y,othersTravelz * k.z);
+			model2 = glm::translate(model2, spin);
+			float angle = 20.0f * i * cos(timevalue);
+			model2 = glm::rotate(model2, glm::radians(angle),
+				glm::vec3(1.0f, 0.3f, 0.5f));
+
+			Shader2->SetMat4("model", model2);
+			Shader2->SetMat4("projection", projection);
+			
+			i++;
+			glBindVertexArray(VAO2);
+			glDrawArrays(GL_TRIANGLES, 0, 36);
+		}
+
+		Shader3->Use();
+
+		Shader3->SetVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+		Shader3->SetVec3("objectColor", glm::vec3(1.0f, 1.0f, 1.0f));
+		Shader3->SetVec3("lightPos", LightPosition);
+
+		Shader3->SetMat4("projection", projection);
+		glm::mat4 model3 = glm::mat4(1.0f);
+		model3 = glm::translate(model3,glm::vec3(0.0f,1.0f,0.0));
+
+		Shader3->SetMat4("model", model3);
+		Shader3->SetMat4("projection", projection);
+
+		Shader3->SetMat4("view", view);
+
+		glBindVertexArray(VAO3);
+		glDrawArrays(GL_TRIANGLES, 0, 24);
+
+		glViewport(0,0, w, h);
+
+		//Update the window (Double Buffer)
+		SDL_GL_SwapWindow(Window);
 	}
 
 }

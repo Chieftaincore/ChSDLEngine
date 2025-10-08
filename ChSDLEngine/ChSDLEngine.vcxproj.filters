@@ -100,6 +100,9 @@
     <ClInclude Include="..\..\..\..\Libs\stb\stb_image.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Core\Render\Camera.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Font Include="Assets\Fonts\Roboto-Bold.ttf" />

@@ -2,7 +2,7 @@
 
 #include <SDL.h>
 
-#include "Shader.h"
+#include <glad/glad.h>
 #include <SDL_opengl.h>
 
 #include <gl/GL.h>
@@ -33,7 +33,7 @@ private:
 	bool IsRunning = true;
 	bool IsPaused = false;
 
-	void Mouse_Callback(SDL_Window* window, double positionX, double positionY);
+	void Mouse_Callback(double positionX, double positionY);
 
 
 	SDL_Window* Window;

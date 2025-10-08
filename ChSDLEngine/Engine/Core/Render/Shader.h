@@ -25,7 +25,7 @@ public:
 	void SetInt(const std::string &name, int Value) const;
 	void SetFloat(const std::string &name, float Value) const;
 	void SetMat4(const std::string& name, glm::mat4) const;
-
+	void SetVec3(const std::string& name, const glm::vec3& value) const;
 };
 
 
