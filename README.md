@@ -21,4 +21,4 @@ This wannabe engine uses these Code Libraries right now.
 * Learning a better portion of C++ and manual memory managment.
 * Developing games using this custom built engine and got a better grasp at game development or immediate systems.
 
-Right now I am trying to learn Opengl I may update and refactor it.
+Right now I am trying to learn Opengl (it is in Sperate branch) I may update and refactor it.
